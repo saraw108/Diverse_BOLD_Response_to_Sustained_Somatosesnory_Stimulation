@@ -1,0 +1,50 @@
+#!/bin/bash
+#
+# Run FreeSurfer recon-all + SPM registration for a single subject.
+#
+# Usage:
+#   sbatch --array=1-100%10 run_recon.sh
+# or locally:
+#   bash run_recon.sh <subject-id>     # e.g. bash run_recon.sh sub-001
+#
+# Expects:
+#   - FreeSurfer (recon-all, spmregister-sess) on PATH
+#   - MATLAB + SPM12 on PATH (spmregister-sess needs them)
+#   - $FREESURFER_HOME set
+#   - A pre-populated fsfast_project/<subject>/ session directory
+#     containing sesspar (created by mksesspar / FreeSurfer fsfast setup)
+
+export SUBJECTS_DIR=/path/to/recon_output
+mkdir -p "${SUBJECTS_DIR}"
+
+# Allow subject ID to come from CLI ($1) or from SLURM array index.
+if [ $# -ge 1 ]; then
+    SUBJ_ID="$1"
+else
+    SUBJ_ID=$(printf "sub-%03d" "${SLURM_ARRAY_TASK_ID}")
+fi
+
+ANAT_DIR="/path/to/Data/${SUBJ_ID}/anat"
+ANAT_FILE="${ANAT_DIR}/${SUBJ_ID}_T1w.nii"
+
+SESSION_DIR="/path/to/fsfast_project/${SUBJ_ID}"
+
+echo "Processing ${SUBJ_ID} on $(hostname)"
+echo "Anatomical:  ${ANAT_FILE}"
+echo "Session dir: ${SESSION_DIR}"
+
+# Run recon-all + registration
+echo "Running recon-all for ${SUBJ_ID}..."
+recon-all \
+    -i "${ANAT_FILE}" \
+    -s "${SUBJ_ID}" \
+    -sd "${SUBJECTS_DIR}" \
+    -openmp 4 \
+    -all
+
+cd "${SESSION_DIR}"
+
+echo "Running spmregister-sess for ${SUBJ_ID}..."
+spmregister-sess -s "${SUBJ_ID}" -df sesspar
+
+echo "Finished ${SUBJ_ID}"
