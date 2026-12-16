@@ -20,3 +20,39 @@ Repository holding the code to characterize the BOLD responses to sustained soma
 
 <b> GIFs </b> <br>
   - Animations of results in real time
+
+## Requirements:
+
+MATLAB
+
+    MATLAB 2024b 
+
+    SPM25 
+
+    dependencies:
+
+        hMRI-toolbox
+
+        DPABI (V5.1)
+
+        niftiiTools
+
+        io64 (parallel-port driver)
+
+Python (for D_prepro_and_stats_surface/)
+
+    Python 3.10+
+
+    nilearn
+
+    nibabel
+
+    numpy, pandas, scipy
+
+FreeSurfer
+
+    FreeSurfer 7.3.2 (used in D_prepro_and_stats_surface shell scripts)
+
+Other
+
+    Psychtoolbox (for A_experiment)
